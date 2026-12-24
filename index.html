@@ -21,7 +21,7 @@
  <button class="tab active" data-tab="overview">Übersicht</button><button class="tab" data-tab="signals">KI-Signale</button><button class="tab" data-tab="backtest">Backtesting</button><button class="tab" data-tab="trades">Trades & Verlauf</button><button class="tab" data-tab="settings">Einstellungen</button>
 </nav>
 <section id="overview" class="pane active">
- <details class="card"><summary><b>❓ Einfach erklärt</b></summary><p><b>Kaufen:</b> Du setzt Spielgeld auf einen Kurs.<br><b>Gewinn:</b> Der Kurs steigt nach dem Kauf.<br><b>Verlust:</b> Der Kurs fällt.<br><b>Notbremse (Stop-Loss):</b> verkauft bei etwa 2 % Minus.<br><b>Ziel (Take-Profit):</b> verkauft bei etwa 4 % Plus.<br><b>RSI:</b> Zahl von 0 bis 100. Hoch heißt stark gestiegen, niedrig stark gefallen.<br>Echte Kurse von CoinGecko, aber nur Spielgeld. Die Ampel sagt keine Kurse voraus.</p></details><h2>Dein Geld im Verlauf</h2><div class="card" id="curve"></div><h2>Marktüberwachung</h2><div class="markets" id="markets"></div>
+ <details class="card"><summary><b>❓ Einfach erklärt</b></summary><p><b>Kaufen:</b> Du setzt Spielgeld auf einen Kurs.<br><b>Gewinn:</b> Der Kurs steigt nach dem Kauf.<br><b>Verlust:</b> Der Kurs fällt.<br><b>Notbremse (Stop-Loss):</b> verkauft bei etwa 2 % Minus.<br><b>Ziel (Take-Profit):</b> verkauft bei etwa 4 % Plus.<br><b>RSI:</b> Zahl von 0 bis 100. Hoch heißt stark gestiegen, niedrig stark gefallen.<br>Echte Kurse von CoinGecko, aber nur Spielgeld. Die Ampel sagt keine Kurse voraus.</p></details><h2>Dein Geld im Verlauf</h2><div class="card" id="curve"></div><h2>Selbst kaufen</h2><div class="card"><label class="label">Betrag in € (Spielgeld)<input id="amount" type="number" inputmode="decimal" min="10" value="500"></label><div class="actions"><button class="btn" id="buyBTC">Bitcoin kaufen</button><button class="btn" id="buyETH">Ethereum kaufen</button></div><div class="notice" id="buyMsg">Notbremse (-2 %) und Ziel (+4 %) gelten auch hier.</div></div><h2>Marktüberwachung</h2><div class="markets" id="markets"></div>
  <h2>Automatischer Simulationsbetrieb</h2><div class="card">
   <div class="row"><div><b>Signal-Engine</b><div class="label">Trend + RSI + MACD-ähnliches Momentum</div></div><span class="tag" id="engineBadge">BEREIT</span></div>
   <div class="actions"><button class="btn" id="start">Automatik starten</button><button class="btn secondary" id="step">Ein Analysezyklus</button><button class="btn danger" id="stop">Stoppen</button></div>
@@ -115,5 +115,13 @@ async function load(){const p={},c={};for(const [a,id] of [["BTC/EUR","bitcoin"]
 async function refresh(trade){if(loading)return;loading=true;const msg=document.getElementById("engineMsg");try{await load();if(trade)tradeCycle();else{lastSignals=Object.keys(prices).map(a=>analyze(a));render();msg.textContent="Echte Kurse geladen: "+new Date().toLocaleTimeString("de-DE")}}catch(e){msg.textContent="Keine Kurse bekommen ("+e.message+"). Es wird nicht gehandelt. Warte ein paar Minuten."}loading=false}
 cycle=()=>refresh(true);
 for(const id of ["runBacktest","reset","start"]){const el=document.getElementById(id),f=el.onclick;el.onclick=e=>{if(!prices["BTC/EUR"]){document.getElementById("engineMsg").textContent="Kurse noch nicht geladen.";refresh(false);return}f(e)}}
+async function manualBuy(a){const msg=document.getElementById("buyMsg"),stake=Number(document.getElementById("amount").value);
+ if(loading){msg.textContent="Kurse werden gerade geladen. Tippe gleich nochmal.";return}
+ if(!(stake>=10)||stake>state.cash){msg.textContent="Betrag muss zwischen 10 € und "+eur(state.cash)+" liegen.";return}
+ loading=true;msg.textContent="Lade aktuellen Kurs…";
+ try{await load();const price=prices[a];state.cash-=stake;state.positions.push({id:String(Date.now())+Math.random(),asset:a,stake,units:stake*(1-FEE_RATE)/price,entry:price,stopPct:2,takePct:4,opened:new Date().toLocaleString("de-DE")});lastSignals=Object.keys(prices).map(x=>analyze(x));render();msg.textContent=a+" für "+eur(stake)+" gekauft. Siehe „Trades & Verlauf“."}
+ catch(e){msg.textContent="Kein Kurs bekommen, nichts gekauft. Warte ein paar Minuten."}
+ loading=false}
+document.getElementById("buyBTC").onclick=()=>manualBuy("BTC/EUR");document.getElementById("buyETH").onclick=()=>manualBuy("ETH/EUR");
 refresh(false);
 </script></body></html>
