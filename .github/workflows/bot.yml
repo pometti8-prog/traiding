@@ -1,0 +1,22 @@
+name: Uebungs-Bot
+on:
+  schedule:
+    - cron: "17 0,6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node bot.js
+      - run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add data.json
+          git diff --cached --quiet || git commit -m "Bot-Lauf"
+          git push
