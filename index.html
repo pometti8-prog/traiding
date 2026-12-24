@@ -10,7 +10,7 @@
 </style></head>
 <body><main>
 <header class="top"><div><div class="brand">CARMINE</div><div class="sub">TRADER AI · VERSION 2.0</div></div><div class="pill">PAPER TRADING ONLY</div></header>
-<section class="hero"><div class="eyebrow">Virtuelles Portfolio</div><div class="balance" id="equity">2.000,00 €</div><div class="row"><span class="muted" id="cash">Freies Guthaben: 2.000,00 €</span><span class="good" id="engineState">● Engine pausiert</span></div></section>
+<section class="hero"><div class="eyebrow">Virtuelles Portfolio</div><div class="balance" id="equity">10.000,00 €</div><div class="row"><span class="muted" id="cash">Freies Guthaben: 10.000,00 €</span><span class="good" id="engineState">● Engine pausiert</span></div></section>
 <div class="grid">
  <div class="card"><div class="label">Realisierter Gewinn / Verlust</div><div class="metric" id="realized">0,00 €</div></div>
  <div class="card"><div class="label">Offene Positionen</div><div class="metric" id="openCount">0</div></div>
@@ -40,21 +40,21 @@
  <div class="actions"><button class="btn danger" id="reset">Simulation zurücksetzen</button></div>
 </section>
 <section id="settings" class="pane"><h2>Risikoregeln</h2><div class="card">
- <div class="statgrid"><div class="stat"><span class="label">Risiko je Trade</span><strong>10,00 €</strong></div><div class="stat"><span class="label">Tagesverlustlimit</span><strong>20,00 €</strong></div><div class="stat"><span class="label">Drawdown-Stopp</span><strong>100,00 €</strong></div><div class="stat"><span class="label">Max. Positionen</span><strong>4</strong></div><div class="stat"><span class="label">Stop-Loss</span><strong id="sStop">2 %</strong></div><div class="stat"><span class="label">Take-Profit</span><strong id="sTake">4 %</strong></div></div>
- <div class="notice">Keine Hebelwirkung, kein Martingale, kein Nachkaufen in Verlustpositionen. Die Positionsgröße wird so berechnet, dass der geplante Verlust am Stop etwa 10 € (plus Gebühren) beträgt. Kurslücken und Slippage können in echten Märkten zu höheren Verlusten führen.</div>
+ <div class="statgrid"><div class="stat"><span class="label">Risiko je Trade</span><strong>50,00 €</strong></div><div class="stat"><span class="label">Tagesverlustlimit</span><strong>100,00 €</strong></div><div class="stat"><span class="label">Drawdown-Stopp</span><strong>500,00 €</strong></div><div class="stat"><span class="label">Max. Positionen</span><strong>4</strong></div><div class="stat"><span class="label">Stop-Loss</span><strong id="sStop">2 %</strong></div><div class="stat"><span class="label">Take-Profit</span><strong id="sTake">4 %</strong></div></div>
+ <div class="notice">Keine Hebelwirkung, kein Martingale, kein Nachkaufen in Verlustpositionen. Die Positionsgröße wird so berechnet, dass der geplante Verlust am Stop etwa 50 € (plus Gebühren) beträgt. Kurslücken und Slippage können in echten Märkten zu höheren Verlusten führen.</div>
  </div><h2>Systemstatus</h2><div class="card"><div class="row"><span class="label">Kursquelle</span><b class="warn">Binance, ersatzweise CoinGecko</b></div><div class="row" style="margin-top:10px"><span class="label">Broker-Verbindung</span><b>Keine</b></div><div class="row" style="margin-top:10px"><span class="label">Echtgeld-Orders</span><b>Deaktiviert</b></div><div class="row" style="margin-top:10px"><span class="label">Speicherung</span><b>Lokaler Browser</b></div></div>
 </section>
 <div class="notice"><b>Wichtiger Hinweis:</b> CARMINE TRADER AI 2.0 ist ein lokaler Simulationsprototyp. Es gibt keine echte KI, keine Broker-Verbindung und keinen Echtgeldhandel. Der Backtest über 30 Tage ist kein Beleg für eine profitable Strategie. Für Echtgeld wären verlässliche Daten, realistische Gebühren/Spreads/Slippage, unabhängige Tests, ein dauerhaft laufender sicherer Server und eine manuelle Freigabe erforderlich.</div>
 <div class="footer">Kursdaten: Binance / CoinGecko<br>CARMINE TRADER AI 2.0 · Demo- und Lernsoftware · Keine Anlageberatung</div>
 </main>
 <script>
-const START_CAPITAL=2000, RISK_PER_TRADE=10, DAILY_STOP=20, MAX_DD=100, MAX_POS=4, FEE={"BTC/EUR":.003,"ETH/EUR":.003,"Gold":.005,"USD/EUR":.002,"100 JPY":.002};
+const START_CAPITAL=10000, RISK_PER_TRADE=50, DAILY_STOP=100, MAX_DD=500, MAX_POS=4, FEE={"BTC/EUR":.003,"ETH/EUR":.003,"Gold":.005,"USD/EUR":.002,"100 JPY":.002};
 const basePrices={"BTC/EUR":0,"ETH/EUR":0,"Gold":0,"USD/EUR":0,"100 JPY":0};const cache={};
 let P={mom:.12,stop:2,take:4};try{P=JSON.parse(localStorage.getItem("carmineRegeln"))||P}catch{}
 let prices={}, candles={}, state=loadState(), timer=null, lastSignals=[];
-function loadState(){try{return JSON.parse(localStorage.getItem("carmineLive2000"))||fresh()}catch{return fresh()}}
+function loadState(){try{return JSON.parse(localStorage.getItem("carmineLive10000"))||fresh()}catch{return fresh()}}
 function fresh(){return {cash:START_CAPITAL,realized:0,positions:[],history:[],dayLoss:0,peak:START_CAPITAL,halted:false}}
-function save(){try{localStorage.setItem("carmineLive2000",JSON.stringify(state))}catch{}}
+function save(){try{localStorage.setItem("carmineLive10000",JSON.stringify(state))}catch{}}
 function fmt(x){return x.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:x>0&&x<10?4:2})}
 function eur(x){return fmt(x)+" €"}
 function randn(){return (Math.random()+Math.random()+Math.random()+Math.random()+Math.random()+Math.random()-3)*1.2}
@@ -105,7 +105,7 @@ render=function(){baseRender();
  const $=id=>document.getElementById(id);
  $("markets").innerHTML=Object.keys(prices).map(a=>{const s=analyze(a),d=candles[a].slice(-40),ch=(d[d.length-1]/d[0]-1)*100;return `<div class="market"><b>${a}</b><div class="price">${fmt(prices[a])}</div><small class="${ch>=0?"good":"bad"}">${ch>=0?"▲":"▼"} ${fmt(ch)} %</small>${chart(d)}<small>${light[s.signal]}</small></div>`}).join("");
  const c=state.curve||[START_CAPITAL],diff=equity()-START_CAPITAL;
- $("curve").innerHTML=`<b class="${diff>=0?"good":"bad"}">${diff>=0?"Plus":"Minus"}: ${eur(Math.abs(diff))}</b>${c.length>1?chart(c,[[START_CAPITAL,"#9cacc0"]])+'<div class="label">Gestrichelt: dein Startgeld von 2.000 €</div>':'<div class="label">Das Diagramm erscheint nach dem ersten Analysezyklus.</div>'}`;
+ $("curve").innerHTML=`<b class="${diff>=0?"good":"bad"}">${diff>=0?"Plus":"Minus"}: ${eur(Math.abs(diff))}</b>${c.length>1?chart(c,[[START_CAPITAL,"#9cacc0"]])+'<div class="label">Gestrichelt: dein Startgeld von 10.000 €</div>':'<div class="label">Das Diagramm erscheint nach dem ersten Analysezyklus.</div>'}`;
  $("posCards").innerHTML=state.positions.map(p=>{const pr=prices[p.asset],pnl=p.units*pr-p.stake,stop=p.entry*(1-p.stopPct/100),goal=p.entry*(1+p.takePct/100),pos=Math.max(0,Math.min(100,(pr-stop)/(goal-stop)*100));return `<div class="signal"><div class="row"><b>${p.asset}</b><b class="${pnl>=0?"good":"bad"}">${pnl>=0?"+":""}${eur(pnl)}</b></div>${chart(candles[p.asset].slice(-40),[[p.entry,"#8eb4ff"],[stop,"#ff7185"],[goal,"#4cdaa0"]])}<div class="label">Blau: Kauf · Rot: Notbremse · Grün: Ziel</div><p>Eingesetzt: <b>${eur(p.stake)}</b><br>Gekauft bei ${fmt(p.entry)}, jetzt ${fmt(pr)}<br>Gekauft am ${p.opened||"unbekannt"}</p><div class="bar"><i style="width:${pos}%"></i></div><div class="row label"><span>🛑 ${fmt(stop)}</span><span>🎯 ${fmt(goal)}</span></div><div class="actions"><button class="btn secondary" onclick="manualClose('${p.id}')">Jetzt verkaufen</button></div></div>`}).join("")||'<div class="notice">Gerade ist nichts gekauft.</div>';
  const h=state.history,w=h.filter(t=>t.pnl>0).length;
  $("histCards").innerHTML=(h.length?`<div class="signal"><b>${w} gewonnen · ${h.length-w} ohne Gewinn</b><div class="bar" style="background:var(--red);margin-top:8px"><i style="width:${w/h.length*100}%"></i></div></div>`:'<div class="notice">Noch nichts verkauft.</div>')+h.slice(-30).reverse().map(t=>`<div class="signal"><div class="row"><b>${t.asset}</b><b class="${t.pnl>=0?"good":"bad"}">${t.pnl>=0?"+":""}${eur(t.pnl)}</b></div>${t.entry?`<p>${eur(t.stake)} eingesetzt<br>Kauf ${fmt(t.entry)} → Verkauf ${fmt(t.exit)}<br><span class="label">${t.opened||"?"} bis ${t.time}</span></p>`:`<p class="label">${t.time}</p>`}<div>${why[t.reason]||t.reason}</div></div>`).join("");
@@ -141,7 +141,7 @@ async function manualBuy(a){const msg=document.getElementById("buyMsg"),stake=Nu
  catch(e){msg.textContent="Kein Kurs bekommen, nichts gekauft. Warte ein paar Minuten."}
  loading=false}
 document.getElementById("buyBTC").onclick=()=>manualBuy("BTC/EUR");document.getElementById("buyETH").onclick=()=>manualBuy("ETH/EUR");document.getElementById("buyGold").onclick=()=>manualBuy("Gold");document.getElementById("buyUSD").onclick=()=>manualBuy("USD/EUR");document.getElementById("buyJPY").onclick=()=>manualBuy("100 JPY");
-function sim(v,from,to){const old=P;P=v;let net=0,n=0;for(const a of Object.keys(candles)){const d=candles[a];let pos=null;const end=Math.floor(d.length*to),sell=x=>{const stake=Math.min(1000,RISK_PER_TRADE/(v.stop/100));net+=stake*(x/pos*(1-FEE[a])**2-1);n++;pos=null};
+function sim(v,from,to){const old=P;P=v;let net=0,n=0;for(const a of Object.keys(candles)){const d=candles[a];let pos=null;const end=Math.floor(d.length*to),sell=x=>{const stake=Math.min(2500,RISK_PER_TRADE/(v.stop/100));net+=stake*(x/pos*(1-FEE[a])**2-1);n++;pos=null};
  for(let i=Math.max(30,Math.floor(d.length*from));i<end;i++){const s=analyze(a,d.slice(i-30,i+1));if(pos){const ch=(d[i]/pos-1)*100;if(ch<=-v.stop||ch>=v.take||s.signal==="SELL")sell(d[i])}else if(s.signal==="BUY")pos=d[i]}if(pos)sell(d[end-1])}P=old;return{net,n}}
 function showRules(){document.getElementById("sStop").textContent=P.stop+" %";document.getElementById("sTake").textContent=P.take+" %"}
 document.getElementById("train").onclick=()=>{const msg=document.getElementById("trainMsg");if(!prices["BTC/EUR"]){msg.textContent="Kurse noch nicht geladen.";return}
