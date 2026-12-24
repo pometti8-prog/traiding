@@ -21,7 +21,7 @@
  <button class="tab active" data-tab="overview">Übersicht</button><button class="tab" data-tab="signals">KI-Signale</button><button class="tab" data-tab="backtest">Backtesting</button><button class="tab" data-tab="trades">Trades & Verlauf</button><button class="tab" data-tab="settings">Einstellungen</button>
 </nav>
 <section id="overview" class="pane active">
- <details class="card"><summary><b>❓ Einfach erklärt</b></summary><p><b>Kaufen:</b> Du setzt Spielgeld auf einen Kurs.<br><b>Gewinn:</b> Der Kurs steigt nach dem Kauf.<br><b>Verlust:</b> Der Kurs fällt.<br><b>Notbremse (Stop-Loss):</b> verkauft bei zu viel Minus.<br><b>Ziel (Take-Profit):</b> verkauft bei genug Plus.<br><b>RSI:</b> Zahl von 0 bis 100. Hoch heißt stark gestiegen, niedrig stark gefallen.<br>Echte Kurse von CoinGecko, aber nur Spielgeld. Die Ampel sagt keine Kurse voraus.</p></details><h2>Dein Geld im Verlauf</h2><div class="card" id="curve"></div><h2>🎓 Training</h2><div class="card"><div class="label">Testet 27 Regelvarianten an echten Kursen der letzten 30 Tage und übernimmt die beste.</div><div class="actions"><button class="btn" id="train">Training starten</button></div><div class="notice" id="trainMsg">Noch nicht trainiert.</div></div><h2>Selbst kaufen</h2><div class="card"><label class="label">Betrag in € (Spielgeld)<input id="amount" type="number" inputmode="decimal" min="10" value="500"></label><div class="actions"><button class="btn" id="buyBTC">Bitcoin kaufen</button><button class="btn" id="buyETH">Ethereum kaufen</button></div><div class="notice" id="buyMsg">Notbremse und Ziel gelten auch hier.</div></div><h2>Marktüberwachung</h2><div class="markets" id="markets"></div>
+ <details class="card"><summary><b>❓ Einfach erklärt</b></summary><p><b>Kaufen:</b> Du setzt Spielgeld auf einen Kurs.<br><b>Gewinn:</b> Der Kurs steigt nach dem Kauf.<br><b>Verlust:</b> Der Kurs fällt.<br><b>Notbremse (Stop-Loss):</b> verkauft bei zu viel Minus.<br><b>Ziel (Take-Profit):</b> verkauft bei genug Plus.<br><b>RSI:</b> Zahl von 0 bis 100. Hoch heißt stark gestiegen, niedrig stark gefallen.<br>Echte Kurse von CoinGecko, aber nur Spielgeld. Die Ampel sagt keine Kurse voraus.</p></details><h2>Dein Geld im Verlauf</h2><div class="card" id="curve"></div><h2>🎓 Training</h2><div class="card"><div class="label">Testet 27 Regelvarianten an echten Kursen der letzten 30 Tage und übernimmt die beste.</div><div class="actions"><button class="btn" id="train">Training starten</button></div><div class="notice" id="trainMsg">Noch nicht trainiert.</div></div><h2>Selbst kaufen</h2><div class="card"><label class="label">Betrag in € (Spielgeld)<input id="amount" type="number" inputmode="decimal" min="10" value="500"></label><div class="actions"><button class="btn" id="buyBTC">Bitcoin kaufen</button><button class="btn" id="buyETH">Ethereum kaufen</button></div><div class="actions"><button class="btn" id="buyGold">Gold kaufen</button><button class="btn" id="buyUSD">US-Dollar kaufen</button></div><div class="actions"><button class="btn" id="buyJPY">Japanische Yen kaufen</button></div><div class="notice" id="buyMsg">Notbremse und Ziel gelten auch hier.</div></div><h2>Marktüberwachung</h2><div class="markets" id="markets"></div>
  <h2>Automatischer Simulationsbetrieb</h2><div class="card">
   <div class="row"><div><b>Signal-Engine</b><div class="label">Trend + RSI + MACD-ähnliches Momentum</div></div><span class="tag" id="engineBadge">BEREIT</span></div>
   <div class="actions"><button class="btn" id="start">Automatik starten</button><button class="btn secondary" id="step">Ein Analysezyklus</button><button class="btn danger" id="stop">Stoppen</button></div>
@@ -31,7 +31,7 @@
 </section>
 <section id="signals" class="pane"><h2>Signalanalyse</h2><div class="notice">Die Signale beruhen auf einfachen, transparenten technischen Regeln. Das ist keine lernende oder vorhersagende KI und keine Aussage über zukünftige Kursbewegungen.</div><div id="signalList"></div></section>
 <section id="backtest" class="pane"><h2>Strategie-Backtesting</h2><div class="card">
- <div class="field"><label class="label">Markt für Backtest</label><select id="btAsset"><option>BTC/EUR</option><option>ETH/EUR</option></select></div>
+ <div class="field"><label class="label">Markt für Backtest</label><select id="btAsset"><option>BTC/EUR</option><option>ETH/EUR</option><option>Gold</option><option>USD/EUR</option><option>100 JPY</option></select></div>
  <input type="hidden" id="btBars" value="0"><button class="btn" id="runBacktest">Backtest ausführen</button>
  <div id="btResults" class="notice">Noch kein Backtest ausgeführt.</div>
  </div></section>
@@ -40,7 +40,7 @@
  <div class="actions"><button class="btn danger" id="reset">Simulation zurücksetzen</button></div>
 </section>
 <section id="settings" class="pane"><h2>Risikoregeln</h2><div class="card">
- <div class="statgrid"><div class="stat"><span class="label">Risiko je Trade</span><strong>10,00 €</strong></div><div class="stat"><span class="label">Tagesverlustlimit</span><strong>20,00 €</strong></div><div class="stat"><span class="label">Drawdown-Stopp</span><strong>100,00 €</strong></div><div class="stat"><span class="label">Max. Positionen</span><strong>2</strong></div><div class="stat"><span class="label">Stop-Loss</span><strong id="sStop">2 %</strong></div><div class="stat"><span class="label">Take-Profit</span><strong id="sTake">4 %</strong></div></div>
+ <div class="statgrid"><div class="stat"><span class="label">Risiko je Trade</span><strong>10,00 €</strong></div><div class="stat"><span class="label">Tagesverlustlimit</span><strong>20,00 €</strong></div><div class="stat"><span class="label">Drawdown-Stopp</span><strong>100,00 €</strong></div><div class="stat"><span class="label">Max. Positionen</span><strong>4</strong></div><div class="stat"><span class="label">Stop-Loss</span><strong id="sStop">2 %</strong></div><div class="stat"><span class="label">Take-Profit</span><strong id="sTake">4 %</strong></div></div>
  <div class="notice">Keine Hebelwirkung, kein Martingale, kein Nachkaufen in Verlustpositionen. Die Positionsgröße wird so berechnet, dass der geplante Verlust am Stop etwa 10 € (plus Gebühren) beträgt. Kurslücken und Slippage können in echten Märkten zu höheren Verlusten führen.</div>
  </div><h2>Systemstatus</h2><div class="card"><div class="row"><span class="label">Kursquelle</span><b class="warn">CoinGecko (echte Kurse)</b></div><div class="row" style="margin-top:10px"><span class="label">Broker-Verbindung</span><b>Keine</b></div><div class="row" style="margin-top:10px"><span class="label">Echtgeld-Orders</span><b>Deaktiviert</b></div><div class="row" style="margin-top:10px"><span class="label">Speicherung</span><b>Lokaler Browser</b></div></div>
 </section>
@@ -48,14 +48,14 @@
 <div class="footer">Kursdaten: CoinGecko<br>CARMINE TRADER AI 2.0 · Demo- und Lernsoftware · Keine Anlageberatung</div>
 </main>
 <script>
-const START_CAPITAL=2000, RISK_PER_TRADE=10, DAILY_STOP=20, MAX_DD=100, MAX_POS=2, FEE_RATE=.001;
-const basePrices={"BTC/EUR":0,"ETH/EUR":0};
+const START_CAPITAL=2000, RISK_PER_TRADE=10, DAILY_STOP=20, MAX_DD=100, MAX_POS=4, FEE_RATE=.001;
+const basePrices={"BTC/EUR":0,"ETH/EUR":0,"Gold":0,"USD/EUR":0,"100 JPY":0};const cache={};
 let P={mom:.12,stop:2,take:4};try{P=JSON.parse(localStorage.getItem("carmineRegeln"))||P}catch{}
 let prices={}, candles={}, state=loadState(), timer=null, lastSignals=[];
 function loadState(){try{return JSON.parse(localStorage.getItem("carmineLive2000"))||fresh()}catch{return fresh()}}
 function fresh(){return {cash:START_CAPITAL,realized:0,positions:[],history:[],dayLoss:0,peak:START_CAPITAL,halted:false}}
 function save(){try{localStorage.setItem("carmineLive2000",JSON.stringify(state))}catch{}}
-function fmt(x){return x.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function fmt(x){return x.toLocaleString("de-DE",{minimumFractionDigits:2,maximumFractionDigits:x>0&&x<10?4:2})}
 function eur(x){return fmt(x)+" €"}
 function randn(){return (Math.random()+Math.random()+Math.random()+Math.random()+Math.random()+Math.random()-3)*1.2}
 function initCandles(){for(const a of Object.keys(prices)){let p=prices[a],arr=[];for(let i=0;i<120;i++){p*=1+randn()/100;arr.push(p)}candles[a]=arr;prices[a]=p}}
@@ -112,7 +112,10 @@ render=function(){baseRender();
 const baseCycle=cycle;
 cycle=function(){baseCycle();state.curve=(state.curve||[START_CAPITAL]).concat(equity()).slice(-200);render()};
 const tradeCycle=cycle;let loading=false;
-async function load(){const p={},c={};for(const [a,id] of [["BTC/EUR","bitcoin"],["ETH/EUR","ethereum"]]){const res=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=eur&days=30`);if(!res.ok)throw new Error("Fehler "+res.status);const d=(await res.json()).prices.map(x=>x[1]);if(d.length<40)throw new Error("zu wenige Daten");c[a]=d;p[a]=d[d.length-1]}prices=p;candles=c}
+async function series(id,cur){const k=id+cur;if(cache[k]&&Date.now()-cache[k].at<110000)return cache[k].d;const res=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=${cur}&days=30`);if(!res.ok)throw new Error("Fehler "+res.status);const d=(await res.json()).prices;if(d.length<40)throw new Error("zu wenige Daten");cache[k]={d,at:Date.now()};return d}
+async function load(){const p={},c={};for(const [a,id] of [["BTC/EUR","bitcoin"],["ETH/EUR","ethereum"],["Gold","pax-gold"],["USD/EUR","usd-coin"]])c[a]=(await series(id,"eur")).map(x=>x[1]);
+ const jpy=new Map((await series("bitcoin","jpy")).map(x=>[Math.round(x[0]/6e5),x[1]]));c["100 JPY"]=(await series("bitcoin","eur")).filter(x=>jpy.has(Math.round(x[0]/6e5))).map(x=>100*x[1]/jpy.get(Math.round(x[0]/6e5)));if(c["100 JPY"].length<40)throw new Error("zu wenige Yen-Daten");
+ for(const a in c)p[a]=c[a][c[a].length-1];prices=p;candles=c}
 async function refresh(trade){if(loading)return;loading=true;const msg=document.getElementById("engineMsg");try{await load();if(trade)tradeCycle();else{lastSignals=Object.keys(prices).map(a=>analyze(a));render();msg.textContent="Echte Kurse geladen: "+new Date().toLocaleTimeString("de-DE")}}catch(e){msg.textContent="Keine Kurse bekommen ("+e.message+"). Es wird nicht gehandelt. Warte ein paar Minuten."}loading=false}
 cycle=()=>refresh(true);
 for(const id of ["runBacktest","reset","start"]){const el=document.getElementById(id),f=el.onclick;el.onclick=e=>{if(!prices["BTC/EUR"]){document.getElementById("engineMsg").textContent="Kurse noch nicht geladen.";refresh(false);return}f(e)}}
@@ -123,7 +126,7 @@ async function manualBuy(a){const msg=document.getElementById("buyMsg"),stake=Nu
  try{await load();const price=prices[a];state.cash-=stake;state.positions.push({id:String(Date.now())+Math.random(),asset:a,stake,units:stake*(1-FEE_RATE)/price,entry:price,stopPct:P.stop,takePct:P.take,opened:new Date().toLocaleString("de-DE")});lastSignals=Object.keys(prices).map(x=>analyze(x));render();msg.textContent=a+" für "+eur(stake)+" gekauft. Siehe „Trades & Verlauf“."}
  catch(e){msg.textContent="Kein Kurs bekommen, nichts gekauft. Warte ein paar Minuten."}
  loading=false}
-document.getElementById("buyBTC").onclick=()=>manualBuy("BTC/EUR");document.getElementById("buyETH").onclick=()=>manualBuy("ETH/EUR");
+document.getElementById("buyBTC").onclick=()=>manualBuy("BTC/EUR");document.getElementById("buyETH").onclick=()=>manualBuy("ETH/EUR");document.getElementById("buyGold").onclick=()=>manualBuy("Gold");document.getElementById("buyUSD").onclick=()=>manualBuy("USD/EUR");document.getElementById("buyJPY").onclick=()=>manualBuy("100 JPY");
 function sim(v,from,to){const old=P;P=v;let net=0,n=0;for(const a of Object.keys(candles)){const d=candles[a];let pos=null;const end=Math.floor(d.length*to),sell=x=>{const stake=Math.min(1000,RISK_PER_TRADE/(v.stop/100));net+=stake*(x/pos*(1-FEE_RATE)**2-1);n++;pos=null};
  for(let i=Math.max(30,Math.floor(d.length*from));i<end;i++){const s=analyze(a,d.slice(i-30,i+1));if(pos){const ch=(d[i]/pos-1)*100;if(ch<=-v.stop||ch>=v.take||s.signal==="SELL")sell(d[i])}else if(s.signal==="BUY")pos=d[i]}if(pos)sell(d[end-1])}P=old;return{net,n}}
 function showRules(){document.getElementById("sStop").textContent=P.stop+" %";document.getElementById("sTake").textContent=P.take+" %"}
