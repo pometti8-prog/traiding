@@ -18,6 +18,7 @@ nav.tabs .tab{flex:1;max-width:120px;border:0;background:none;color:var(--muted)
 .coin{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#17172b;font-weight:800;margin-right:8px;font-size:14px}
 input,select{background:var(--panel2)!important;border-radius:14px!important;color:var(--txt)}
 body{overflow-x:hidden}
+svg[data-w]{touch-action:pan-y;-webkit-user-select:none;user-select:none}
 </style></head>
 <body><main>
 <header class="top"><div><div class="brand">CARMINE</div><div class="sub">TRADER AI · VERSION 2.0</div></div><div class="pill">PAPER TRADING ONLY</div></header>
@@ -107,8 +108,8 @@ const baseOpen=openTrade,baseClose=closeTrade,baseRender=render;
 const now=()=>new Date().toLocaleString("de-DE");
 openTrade=a=>{const ok=baseOpen(a);if(ok){state.positions[state.positions.length-1].opened=now();render()}return ok};
 closeTrade=(p,reason)=>{const exit=prices[p.asset];baseClose(p,reason);Object.assign(state.history[state.history.length-1],{entry:p.entry,exit,stake:p.stake,opened:p.opened});render()};
-function chart(data,lines=[]){if(!data||data.length<2)return "";const all=data.concat(lines.map(l=>l[0])),min=Math.min(...all),max=Math.max(...all),y=v=>(92-(v-min)/((max-min)||1)*84).toFixed(1),up=data[data.length-1]>=data[0];
-return `<svg viewBox="0 0 300 100" preserveAspectRatio="none" style="width:100%;height:110px;margin-top:8px">${lines.map(l=>`<line x1="0" x2="300" y1="${y(l[0])}" y2="${y(l[0])}" stroke="${l[1]}" stroke-dasharray="5 4"/>`).join("")}<polyline fill="none" stroke="${up?"#4cdaa0":"#ff7185"}" stroke-width="2.5" points="${data.map((v,i)=>(i*300/(data.length-1)).toFixed(1)+","+y(v)).join(" ")}"/></svg>`}
+function chart(data,lines=[],times){if(!data||data.length<2)return "";const all=data.concat(lines.map(l=>l[0])),min=Math.min(...all),max=Math.max(...all),y=v=>(92-(v-min)/((max-min)||1)*84).toFixed(1),up=data[data.length-1]>=data[0];
+const T=times||data.map((_,i)=>Date.now()-(data.length-1-i)*36e5);return `<svg data-w="${data.join(",")}" data-t="${T.join(",")}" viewBox="0 0 300 100" preserveAspectRatio="none" style="width:100%;height:110px;margin-top:8px">${lines.map(l=>`<line x1="0" x2="300" y1="${y(l[0])}" y2="${y(l[0])}" stroke="${l[1]}" stroke-dasharray="5 4"/>`).join("")}<polyline fill="none" stroke="${up?"#4cdaa0":"#ff7185"}" stroke-width="2.5" points="${data.map((v,i)=>(i*300/(data.length-1)).toFixed(1)+","+y(v)).join(" ")}"/></svg>`}
 const why={"Stop-Loss":"🛑 Notbremse: Der Kurs ist bis zur Notbremse gefallen. Die App hat verkauft, um den Verlust zu begrenzen.","Take-Profit":"🎯 Ziel erreicht: Der Kurs ist bis zum Ziel gestiegen. Die App hat den Gewinn gesichert.","Verkaufssignal":"📉 Die Regeln sahen einen Abwärtstrend und haben verkauft.","Manuell geschlossen":"✋ Du hast selbst verkauft."};
 const light={BUY:"🟢 Regeln sagen: kaufen",SELL:"🔴 Regeln sagen: verkaufen",WAIT:"🟡 Abwarten"};
 render=function(){baseRender();
@@ -116,13 +117,13 @@ render=function(){baseRender();
  const $=id=>document.getElementById(id);
  $("markets").innerHTML=Object.keys(prices).map(a=>{const s=analyze(a),d=candles[a].slice(-40),ch=(d[d.length-1]/d[0]-1)*100;return `<div class="market"><b>${a}</b><div class="price">${fmt(prices[a])}</div><small class="${ch>=0?"good":"bad"}">${ch>=0?"▲":"▼"} ${fmt(ch)} %</small>${chart(d)}<small>${light[s.signal]}</small></div>`}).join("");
  const c=state.curve||[START_CAPITAL],diff=equity()-START_CAPITAL;
- $("curve").innerHTML=`<b class="${diff>=0?"good":"bad"}">${diff>=0?"Plus":"Minus"}: ${eur(Math.abs(diff))}</b>${c.length>1?chart(c,[[START_CAPITAL,"#9cacc0"]])+'<div class="label">Gestrichelt: dein Startgeld von 10.000 €</div>':'<div class="label">Das Diagramm erscheint nach dem ersten Analysezyklus.</div>'}`;
+ $("curve").innerHTML=`<b class="${diff>=0?"good":"bad"}">${diff>=0?"Plus":"Minus"}: ${eur(Math.abs(diff))}</b>${c.length>1?chart(c,[[START_CAPITAL,"#9cacc0"]],c.map((_,i)=>(state.curveT||[])[i-c.length+(state.curveT||[]).length]||0))+'<div class="label">Gestrichelt: dein Startgeld von 10.000 €</div>':'<div class="label">Das Diagramm erscheint nach dem ersten Analysezyklus.</div>'}`;
  $("posCards").innerHTML=state.positions.map(p=>{const pr=prices[p.asset],pnl=p.units*pr-p.stake,stop=p.entry*(1-p.stopPct/100),goal=p.entry*(1+p.takePct/100),pos=Math.max(0,Math.min(100,(pr-stop)/(goal-stop)*100));return `<div class="signal"><div class="row"><b>${p.asset}</b><b class="${pnl>=0?"good":"bad"}">${pnl>=0?"+":""}${eur(pnl)}</b></div>${chart(candles[p.asset].slice(-40),[[p.entry,"#8eb4ff"],[stop,"#ff7185"],[goal,"#4cdaa0"]])}<div class="label">Blau: Kauf · Rot: Notbremse · Grün: Ziel</div><p>Eingesetzt: <b>${eur(p.stake)}</b><br>Gekauft bei ${fmt(p.entry)}, jetzt ${fmt(pr)}<br>Gekauft am ${p.opened||"unbekannt"}</p><div class="bar"><i style="width:${pos}%"></i></div><div class="row label"><span>🛑 ${fmt(stop)}</span><span>🎯 ${fmt(goal)}</span></div><div class="actions"><button class="btn secondary" onclick="manualClose('${p.id}')">Jetzt verkaufen</button></div></div>`}).join("")||'<div class="notice">Gerade ist nichts gekauft.</div>';
  const h=state.history,w=h.filter(t=>t.pnl>0).length;
  $("histCards").innerHTML=(h.length?`<div class="signal"><b>${w} gewonnen · ${h.length-w} ohne Gewinn</b><div class="bar" style="background:var(--red);margin-top:8px"><i style="width:${w/h.length*100}%"></i></div></div>`:'<div class="notice">Noch nichts verkauft.</div>')+h.slice(-30).reverse().map(t=>`<div class="signal"><div class="row"><b>${t.asset}</b><b class="${t.pnl>=0?"good":"bad"}">${t.pnl>=0?"+":""}${eur(t.pnl)}</b></div>${t.entry?`<p>${eur(t.stake)} eingesetzt<br>Kauf ${fmt(t.entry)} → Verkauf ${fmt(t.exit)}<br><span class="label">${t.opened||"?"} bis ${t.time}</span></p>`:`<p class="label">${t.time}</p>`}<div>${why[t.reason]||t.reason}</div></div>`).join("");
 };
 const baseCycle=cycle;
-cycle=function(){baseCycle();state.curve=(state.curve||[START_CAPITAL]).concat(equity()).slice(-200);render()};
+cycle=function(){baseCycle();state.curve=(state.curve||[START_CAPITAL]).concat(equity()).slice(-200);state.curveT=(state.curveT||[]).concat(Date.now()).slice(-200);render()};
 const tradeCycle=cycle;let loading=false;
 async function series(id,cur){const k=id+cur;if(cache[k]&&Date.now()-cache[k].at<110000)return cache[k].d;const res=await fetch(`https://api.coingecko.com/api/v3/coins/${id}/market_chart?vs_currency=${cur}&days=30`);if(!res.ok)throw new Error("Fehler "+res.status);const d=(await res.json()).prices;if(d.length<40)throw new Error("zu wenige Daten");cache[k]={d,at:Date.now()};return d}
 let stale=new Set(),failed="";
@@ -171,12 +172,20 @@ document.getElementById("replay").onclick=()=>{const box=document.getElementById
    if(x){const ch=(price/x.entry-1)*100;if(ch<=-P.stop||ch>=P.take||s.signal==="SELL"){const out=x.units*price*(1-FEE[a]),pnl=out-x.stake;cash+=out;n++;if(pnl>0)wins++;else loss-=pnl;delete pos[a]}}
    else if(s.signal==="BUY"&&!stopped&&loss<DAILY_STOP&&Object.keys(pos).length<MAX_POS){const stake=Math.min(cash,RISK_PER_TRADE/(P.stop/100));if(stake>=10){cash-=stake;pos[a]={stake,entry:price,units:stake*(1-FEE[a])/price}}}}
   const v=value();peak=Math.max(peak,v);if(peak-v>=MAX_DD)stopped=true;curve.push(v);
-  const done=i>=len-1;box.innerHTML=`<b>Tag ${Math.ceil((i+1)/24)} von ${Math.ceil(len/24)}</b>${done?" · fertig":""}<br>Kontowert: <b class="${v>=START_CAPITAL?"good":"bad"}">${eur(v)}</b><br>Verkäufe: ${n}, davon mit Gewinn: ${wins}${stopped?"<br>Drawdown-Stopp ausgelöst":""}${chart(curve,[[START_CAPITAL,"#9cacc0"]])}`;
+  const done=i>=len-1;box.innerHTML=`<b>Tag ${Math.ceil((i+1)/24)} von ${Math.ceil(len/24)}</b>${done?" · fertig":""}<br>Kontowert: <b class="${v>=START_CAPITAL?"good":"bad"}">${eur(v)}</b><br>Verkäufe: ${n}, davon mit Gewinn: ${wins}${stopped?"<br>Drawdown-Stopp ausgelöst":""}${chart(curve,[[START_CAPITAL,"#9cacc0"]],curve.map((_,k)=>Date.now()-(len-30-k)*36e5))}`;
   if(done){clearInterval(replayTimer);replayTimer=null}else i++},80)};
 refresh(false);
 let sx=null,sy=0;
-document.addEventListener("touchstart",e=>{sx=e.touches.length>1||e.target.closest("input,select,nav")?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchstart",e=>{sx=e.touches.length>1||e.target.closest("input,select,nav,svg")?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
 document.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
  const tabs=[...document.querySelectorAll(".tab")],i=tabs.findIndex(t=>t.classList.contains("active")),next=tabs[i+(dx<0?1:-1)];if(!next)return;next.click();scrollTo(0,0);
  document.getElementById(next.dataset.tab).animate([{transform:`translateX(${dx<0?60:-60}px)`,opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"})},{passive:true});
+const tip=document.createElement("div"),mark=document.createElement("div");
+tip.style.cssText="position:fixed;z-index:30;display:none;background:#fff;color:#17172b;border-radius:12px;padding:6px 10px;font-weight:700;font-size:13px;text-align:center;pointer-events:none;white-space:pre";
+mark.style.cssText="position:fixed;z-index:29;display:none;width:2px;background:#fff;pointer-events:none";document.body.append(tip,mark);
+function scrub(e){const g=e.target.closest&&e.target.closest("svg[data-w]");if(!g)return;const b=g.getBoundingClientRect(),v=g.dataset.w.split(",").map(Number),t=g.dataset.t.split(",").map(Number),x=(e.touches?e.touches[0]:e).clientX,i=Math.max(0,Math.min(v.length-1,Math.round((x-b.left)/b.width*(v.length-1)))),px=b.left+i/(v.length-1)*b.width;
+ tip.textContent=fmt(v[i])+" €\n"+(t[i]?new Date(t[i]).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"Zeit unbekannt");tip.style.display=mark.style.display="block";
+ tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,px-tip.offsetWidth/2))+"px";tip.style.top=Math.max(6,b.top-48)+"px";mark.style.left=px+"px";mark.style.top=b.top+"px";mark.style.height=b.height+"px"}
+const hide=()=>{tip.style.display=mark.style.display="none"};
+document.addEventListener("touchstart",scrub,{passive:true});document.addEventListener("touchmove",scrub,{passive:true});document.addEventListener("touchend",hide);document.addEventListener("touchcancel",hide);document.addEventListener("scroll",hide);
 </script></body></html>
