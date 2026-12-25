@@ -17,6 +17,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-
 nav.tabs .tab{flex:1;max-width:120px;border:0;background:none;color:var(--muted);font-size:12px;padding:10px 2px;white-space:normal;border-radius:16px}nav.tabs .tab.active{background:#b14cff33;color:#fff}
 .coin{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#17172b;font-weight:800;margin-right:8px;font-size:14px}
 input,select{background:var(--panel2)!important;border-radius:14px!important;color:var(--txt)}
+body{overflow-x:hidden}
 </style></head>
 <body><main>
 <header class="top"><div><div class="brand">CARMINE</div><div class="sub">TRADER AI · VERSION 2.0</div></div><div class="pill">PAPER TRADING ONLY</div></header>
@@ -173,4 +174,9 @@ document.getElementById("replay").onclick=()=>{const box=document.getElementById
   const done=i>=len-1;box.innerHTML=`<b>Tag ${Math.ceil((i+1)/24)} von ${Math.ceil(len/24)}</b>${done?" · fertig":""}<br>Kontowert: <b class="${v>=START_CAPITAL?"good":"bad"}">${eur(v)}</b><br>Verkäufe: ${n}, davon mit Gewinn: ${wins}${stopped?"<br>Drawdown-Stopp ausgelöst":""}${chart(curve,[[START_CAPITAL,"#9cacc0"]])}`;
   if(done){clearInterval(replayTimer);replayTimer=null}else i++},80)};
 refresh(false);
+let sx=null,sy=0;
+document.addEventListener("touchstart",e=>{sx=e.touches.length>1||e.target.closest("input,select,nav")?null:e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+ const tabs=[...document.querySelectorAll(".tab")],i=tabs.findIndex(t=>t.classList.contains("active")),next=tabs[i+(dx<0?1:-1)];if(!next)return;next.click();scrollTo(0,0);
+ document.getElementById(next.dataset.tab).animate([{transform:`translateX(${dx<0?60:-60}px)`,opacity:0},{transform:"none",opacity:1}],{duration:220,easing:"ease-out"})},{passive:true});
 </script></body></html>
